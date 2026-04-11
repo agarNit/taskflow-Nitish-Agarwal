@@ -5,21 +5,24 @@ meta {
 }
 
 post {
-  url: {{baseUrl}}/auth/register
+  url: {baseUrl}}/auth/register
   body: json
-  auth: none
+  auth: inherit
 }
 
 body:json {
   {
-    "email": "nitish@example.com",
+    "email": "test@example.com",
     "password": "password123",
     "name": "Nitish Agarwal"
   }
 }
 
-script:after-response {
-  if (res.status === 201) {
-    bru.setEnvVar("token", res.body.token);
-  }
+script:post-response {
+  if (res.status === 201) { bru.setEnvVar("token", res.body.token); }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
 }

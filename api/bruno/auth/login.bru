@@ -7,7 +7,7 @@ meta {
 post {
   url: {{baseUrl}}/auth/login
   body: json
-  auth: none
+  auth: inherit
 }
 
 body:json {
@@ -17,8 +17,11 @@ body:json {
   }
 }
 
-script:after-response {
-  if (res.status === 200) {
-    bru.setEnvVar("token", res.body.token);
-  }
+script:post-response {
+  if (res.status === 200) { bru.setEnvVar("token", res.body.token); }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
 }

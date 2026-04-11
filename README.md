@@ -175,7 +175,14 @@ pnpm test
 
 ## API Reference
 
+- Install and open Bruno App.
+- Click on "Open Collection" -> Select the /api/bruno folder.
+- In Bruno, select Local environment from top right corner if not already selected.
+- Test the apis present.
+
 #### **Bruno collection**: [api/bruno/](https://github.com/agarNit/taskflow-Nitish-Agarwal/tree/main/api/bruno) 
+
+
 
 ### Endpoints:
 
