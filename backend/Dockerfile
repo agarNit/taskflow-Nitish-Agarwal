@@ -3,6 +3,7 @@
 # Stage 1 – install + compile
 FROM node:20-alpine AS build
 WORKDIR /app
+RUN apk add --no-cache python3 make g++
 RUN corepack enable
 COPY package.json pnpm-lock.yaml* ./
 RUN pnpm install --frozen-lockfile
