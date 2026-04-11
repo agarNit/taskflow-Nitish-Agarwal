@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import bcrypt from 'bcrypt';
+import bcrypt from 'bcryptjs';
 import type { FastifyInstance } from 'fastify';
 import { ConflictError, UnauthorizedError } from '../errors.js';
 import { query } from '../db.js';

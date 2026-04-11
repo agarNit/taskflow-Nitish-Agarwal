@@ -1,4 +1,4 @@
-import bcrypt from 'bcrypt';
+import bcrypt from 'bcryptjs';
 import type { FastifyBaseLogger } from 'fastify';
 import { query } from './db.js';
 
