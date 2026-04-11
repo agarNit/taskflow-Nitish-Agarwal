@@ -11,9 +11,7 @@ export async function buildApp(config: Config): Promise<FastifyInstance> {
   const app = Fastify({
     logger: {
       level: config.LOG_LEVEL,
-      ...(config.NODE_ENV === 'development' && {
-        transport: { target: 'pino-pretty', options: { colorize: true } },
-      }),
+      transport: { target: 'pino-pretty', options: { colorize: true } },
     },
   });
 
