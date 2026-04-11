@@ -100,7 +100,6 @@ The codebase uses a two-layer architecture: **Routes → Services**.
 
 ```bash
 git clone <repo-url>
-cd taskflow
 cp .env.example .env
 docker compose up --build
 # API available at http://localhost:8080
