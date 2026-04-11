@@ -1,0 +1,28 @@
+meta {
+  name: Create Project
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/projects
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "name": "My Project",
+    "description": "A project created via Bruno"
+  }
+}
+
+script:after-response {
+  if (res.status === 201) {
+    bru.setEnvVar("projectId", res.body.id);
+  }
+}

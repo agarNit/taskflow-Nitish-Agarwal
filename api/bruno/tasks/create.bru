@@ -1,0 +1,30 @@
+meta {
+  name: Create Task
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/projects/{{projectId}}/tasks
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "title": "Implement feature X",
+    "description": "Details here",
+    "status": "todo",
+    "priority": "high"
+  }
+}
+
+script:after-response {
+  if (res.status === 201) {
+    bru.setEnvVar("taskId", res.body.id);
+  }
+}
