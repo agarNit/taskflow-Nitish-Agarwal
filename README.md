@@ -100,6 +100,7 @@ The codebase uses a two-layer architecture: **Routes → Services**.
 
 ```bash
 git clone https://github.com/agarNit/taskflow-Nitish-Agarwal.git
+cd taskflow-Nitish-Agarwal
 cp .env.example .env
 docker compose up --build
 # API available at http://localhost:8080
