@@ -17,7 +17,6 @@ export type Config = z.infer<typeof schema>;
 export function loadConfig(): Config {
   const result = schema.safeParse(process.env);
   if (!result.success) {
-    // biome-ignore lint/suspicious/noConsole: fatal startup error, logger not yet initialized
     console.error('Invalid configuration:', result.error.flatten().fieldErrors);
     process.exit(1);
   }

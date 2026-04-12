@@ -82,7 +82,6 @@ describe('tasks', () => {
     const owner = await registerUser(app, { email: 'o2@t.com' });
     const stranger = await registerUser(app, { email: 'str@t.com' });
     const p = await makeProject(owner.token);
-    // assign to stranger so they get project access, but they are NOT the creator
     const t = await makeTask(owner.token, p.id, { assignee_id: stranger.user.id });
 
     const res = await app.inject({

@@ -9,7 +9,7 @@ import { loadConfig } from '../src/config.js';
 import { initPool, query } from '../src/db.js';
 import { runMigrations } from '../src/migrator.js';
 import { buildApp } from '../src/app.js';
-// Silent logger for migration calls in tests
+
 const silentLogger = {
   info: () => {},
   warn: () => {},
@@ -23,9 +23,9 @@ const silentLogger = {
 let initialized = false;
 
 export async function getTestApp(): Promise<FastifyInstance> {
-  // Set test env vars if not already set
+
   process.env.DATABASE_URL =
-    process.env.TEST_DATABASE_URL ?? process.env.DATABASE_URL ?? 'postgres://taskflow:taskflow@localhost:5432/taskflow';
+  process.env.TEST_DATABASE_URL ?? process.env.DATABASE_URL ?? 'postgres://taskflow:taskflow@localhost:5432/taskflow';
   process.env.JWT_SECRET = process.env.JWT_SECRET ?? 'test-secret-must-be-at-least-32-chars-xx';
   process.env.NODE_ENV = 'test';
   process.env.LOG_LEVEL = 'error';

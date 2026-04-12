@@ -1,8 +1,7 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { UnauthorizedError } from '../errors.js';
 
-// Attach this as a preHandler to any route that requires authentication.
-// On success, `request.user` contains { sub, email } from the JWT payload.
+// Single handler for auth. Can be added before any API that requires auth.
 export async function requireAuth(request: FastifyRequest, _reply: FastifyReply): Promise<void> {
   try {
     await request.jwtVerify();
@@ -11,8 +10,7 @@ export async function requireAuth(request: FastifyRequest, _reply: FastifyReply)
   }
 }
 
-// Convenience helper: get the authenticated user from request.
-// Call only after requireAuth has run.
+// Gets the authenticated user post authentication
 export function getUser(request: FastifyRequest): { id: string; email: string } {
   const payload = request.user as { sub: string; email: string };
   return { id: payload.sub, email: payload.email };

@@ -71,8 +71,6 @@ export async function getProject(
   projectId: string,
 ): Promise<Project & { tasks: unknown[] }> {
   const { project } = await assertAccess(userId, projectId);
-
-  // Embed tasks in one extra query — avoids N+1 and keeps the response self-contained
   const { rows: tasks } = await query(
     'SELECT * FROM tasks WHERE project_id = $1 ORDER BY created_at DESC',
     [projectId],
@@ -102,7 +100,6 @@ export async function deleteProject(userId: string, projectId: string): Promise<
   const { role } = await assertAccess(userId, projectId);
   if (role !== 'owner') throw new ForbiddenError('only the project owner can delete');
   await query('DELETE FROM projects WHERE id = $1', [projectId]);
-  // tasks cascade via FK
 }
 
 export async function getStats(userId: string, projectId: string) {

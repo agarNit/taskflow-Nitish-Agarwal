@@ -34,7 +34,6 @@ async function main() {
 }
 
 main().catch((err) => {
-  // biome-ignore lint/suspicious/noConsole: logger not initialized
   console.error('fatal:', err);
   process.exit(1);
 });

@@ -13,7 +13,6 @@ export function getPool(): pg.Pool {
 }
 
 // Thin wrapper so services don't import pool directly.
-// Returns typed rows via the generic parameter.
 export function query<T extends pg.QueryResultRow>(
   text: string,
   values?: unknown[],
