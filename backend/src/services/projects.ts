@@ -69,13 +69,24 @@ export async function createProject(
 export async function getProject(
   userId: string,
   projectId: string,
-): Promise<Project & { tasks: unknown[] }> {
+  page: number,
+  limit: number,
+): Promise<Project & { tasks: { data: unknown[]; total: number; page: number; limit: number } }> {
   const { project } = await assertAccess(userId, projectId);
-  const { rows: tasks } = await query(
-    'SELECT * FROM tasks WHERE project_id = $1 ORDER BY created_at DESC',
+
+  const countRes = await query<{ count: string }>(
+    'SELECT count(*)::int AS count FROM tasks WHERE project_id = $1',
     [projectId],
   );
-  return { ...project, tasks };
+  const total = Number(countRes.rows[0]?.count ?? 0);
+
+  const offset = (page - 1) * limit;
+  const { rows: data } = await query(
+    'SELECT * FROM tasks WHERE project_id = $1 ORDER BY created_at DESC LIMIT $2 OFFSET $3',
+    [projectId, limit, offset],
+  );
+
+  return { ...project, tasks: { data, total, page, limit } };
 }
 
 export async function updateProject(

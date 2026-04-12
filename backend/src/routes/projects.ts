@@ -46,8 +46,10 @@ export async function projectsRoutes(app: FastifyInstance): Promise<void> {
 
   app.get('/projects/:id', async (request) => {
     const { id } = request.params as { id: string };
+    const q = PageQuery.safeParse(request.query);
+    if (!q.success) throw new BadRequestError('validation failed', zodErr(q.error));
     const user = getUser(request);
-    return projectsService.getProject(user.id, id);
+    return projectsService.getProject(user.id, id, q.data.page, q.data.limit);
   });
 
   app.patch('/projects/:id', async (request) => {

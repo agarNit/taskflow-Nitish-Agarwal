@@ -67,34 +67,41 @@ The codebase uses a two-layer architecture: **Routes → Services**.
 
 ### What was intentionally left out
 
-- **Rate limiting**  
-  - **Decision:** `@fastify/rate-limit` is a one-line add.
-  - **Reason:** Left out to keep scope minimal. Can be added before going to production.
+These are known shortcuts in the existing implementation — things I made a deliberate call on to keep scope manageable, but that I'd tighten before shipping.
 
-- **Refresh tokens**  
-  - **Decision:** Not implemented.  
-  - **Reason:** 24-hour TTL seems okay for dev.  
+- **Implicit project membership via task assignment**
+  Membership is inferred: if you have an assigned task in a project, you can access it. There's no `project_members` table. This means `assertAccess` fires two serial DB queries (fetch project, then check tasks) and the access model is implicit. A dedicated members table would make this explicit, one-query, and extensible to roles.
 
-- **Redis / caching**  
-  - **Decision:** Not used  
-  - **Reason:** No read-heavy patterns that justify a cache. Would add after careful consideration.
+- **No optimistic locking on task updates**
+  Two concurrent `PATCH /tasks/:id` calls can silently overwrite each other — last write wins.
 
-- **Soft deletes**  
-  - **Decision:** Not implemented  
-  - **Reason:** Adds query complexity (`WHERE deleted_at IS NULL` everywhere). Hard deletes are simpler and sufficient 
+- **No rate limiting on auth endpoints**
+  `/auth/login` and `/auth/register` are open to brute force. `@fastify/rate-limit` is a one-line plugin registration — left out to keep scope minimal, but it's day-one work before production.
 
-- **Observability (metrics, tracing)**  
-  - **Decision:** Minimal setup  
-  - **Reason:** Used Pino for logging (Not the part of core logic to spend time on)
+- **Direct SQL queries instead of ORM**
+ For the scope of this assignment, I have directly used direct SQL queries instead of ORM based model.
 
+---
 
-### What I'd add with more time
+### What I'd add with more tine
 
-- Rate limiting on relevant APIs.                                                                                                               
-- Replace direct SQL queries with ORM based setup.                                                                                              
-- Refresh tokens + shorter JWT TTL instead of a single token with 24 hour expiry.                                                               
-- Email notification on task assignment or task update. 
+- **Explicit `project_members` table with roles (owner / editor / viewer)**
+  Replace the curent implicit membership model with a `project_members(project_id, user_id, role)` join table. `assertAccess` becomes a single JOIN query instead of two serial queries. Role-based permission rules (`editor` can update tasks, `viewer` can only read) slot in cleanly.
 
+- **Refresh tokens + 15-minute access token TTL**
+  I will use a short-lived access token (15 min) + a long-lived refresh token (7–30 days).
+
+- **Email notifications for project access, task updates**
+  Add email notification for various project or task status updates, so that all relevant users stay updated with what's changing.
+
+- **Optimistic locking on task updates**
+  Before moving to production, I'll add concurrency control to APIs like PATCH calls using optimistic locking.
+
+- **Pre-deploy migration job instead of boot-time migrations**
+  Running migrations inside the app process works for a single instance (advisory locks prevent races), but in a multi-instance deploy the right model is a one-off job that runs migrations before any app instances start.
+
+- **Add Redis for caching**
+  Will include redis to access frequently accessed data.
 ---
 ## Running Locally
 
@@ -228,11 +235,3 @@ pnpm test
 | 409 | Conflict (e.g. email already registered) |
 | 500 | Internal server error |
 
---- 
-## What I'Do With More Time
-```
-- Add throttling in core APIs like Task Creation.
-- Concurrency control using locking during task update by two users simultaneously.
-- Shareable task/project links sent over email to the assignees accessed using passcode or something different.
-- Replace a manual postgres container initialisation for testing with automated postgres setup with a single test command.
-```

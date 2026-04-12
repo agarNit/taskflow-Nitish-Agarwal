@@ -30,7 +30,7 @@ describe('projects', () => {
     expect(JSON.parse(list.body).total).toBe(1);
   });
 
-  it('GET /projects/:id embeds tasks', async () => {
+  it('GET /projects/:id embeds paginated tasks', async () => {
     const { token } = await registerUser(app, { email: 'b@p.com' });
     const p = JSON.parse((await app.inject({
       method: 'POST', url: '/projects', headers: bearer(token), payload: { name: 'P' },
@@ -43,7 +43,10 @@ describe('projects', () => {
 
     const get = await app.inject({ method: 'GET', url: `/projects/${p.id}`, headers: bearer(token) });
     expect(get.statusCode).toBe(200);
-    expect(JSON.parse(get.body).tasks).toHaveLength(1);
+    const body = JSON.parse(get.body);
+    expect(body.tasks.data).toHaveLength(1);
+    expect(body.tasks.total).toBe(1);
+    expect(body.tasks.page).toBe(1);
   });
 
   it('PATCH /projects/:id → 403 for non-owner', async () => {
